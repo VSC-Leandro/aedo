@@ -1,0 +1,861 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+.app{display:flex;flex-direction:column;height:800px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;overflow:hidden;font-family:var(--font-sans);position:relative;}
+.topbar{height:48px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;padding:0 16px;gap:10px;flex-shrink:0;background:var(--color-background-primary);z-index:10;}
+.logo-dot{width:24px;height:24px;border-radius:7px;background:#1D9E75;display:flex;align-items:center;justify-content:center;}
+.logo-dot i{color:#fff;font-size:13px;}
+.proj-name{font-size:13px;font-weight:500;color:var(--color-text-primary);cursor:pointer;}
+.tb-r{margin-left:auto;display:flex;align-items:center;gap:7px;}
+.tb-btn{font-size:12px;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);border-radius:6px;padding:4px 10px;cursor:pointer;background:transparent;display:flex;align-items:center;gap:4px;}
+.tb-btn:hover{background:var(--color-background-secondary);}
+.tb-pri{font-size:12px;color:#fff;border:none;border-radius:6px;padding:5px 12px;cursor:pointer;background:#1D9E75;font-weight:500;}
+.workspace{display:flex;flex:1;overflow:hidden;position:relative;}
+.sidebar{width:208px;border-right:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;flex-shrink:0;background:var(--color-background-primary);overflow:hidden;position:relative;}
+.main-tabs{display:flex;padding:8px 8px 0;gap:4px;flex-shrink:0;}
+.main-tab{flex:1;height:32px;border:none;background:var(--color-background-secondary);border-radius:7px 7px 0 0;font-size:11px;font-weight:500;color:var(--color-text-secondary);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;border-bottom:2px solid transparent;}
+.main-tab.on{background:var(--color-background-primary);color:var(--color-text-primary);border-bottom-color:#1D9E75;}
+.main-tab i{font-size:13px;}
+.tab-pane{flex:1;display:flex;flex-direction:column;overflow-y:auto;}
+.tab-pane.hidden{display:none;}
+.sb-top{padding:8px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;flex-direction:column;gap:6px;position:relative;}
+.search-wrap{position:relative;}
+.search-wrap i{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--color-text-tertiary);pointer-events:none;}
+.sb-search{width:100%;height:28px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-secondary);font-size:12px;padding:0 8px 0 26px;color:var(--color-text-primary);outline:none;}
+.sb-search:focus{border-color:#1D9E75;}
+.suggest{position:absolute;top:42px;left:8px;right:8px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:8px;z-index:40;max-height:230px;overflow-y:auto;display:none;box-shadow:0 4px 16px rgba(0,0,0,.08);}
+.suggest.show{display:block;}
+.sug-item{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;font-size:12px;color:var(--color-text-primary);border-bottom:0.5px solid var(--color-border-tertiary);}
+.sug-item:last-child{border-bottom:none;}
+.sug-item:hover{background:var(--color-background-secondary);}
+.sug-cat{font-size:10px;color:var(--color-text-tertiary);margin-left:auto;}
+.sug-empty{padding:12px 10px;font-size:12px;color:var(--color-text-tertiary);text-align:center;}
+.add-row{display:flex;gap:5px;}
+.add-btn{flex:1;height:26px;border:0.5px dashed var(--color-border-secondary);border-radius:6px;background:transparent;color:var(--color-text-secondary);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:3px;}
+.add-btn:hover{border-color:#1D9E75;color:#1D9E75;background:#f0fdf8;}
+.cat-hd{padding:6px 10px;font-size:10px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:.05em;cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;border-bottom:0.5px solid var(--color-border-tertiary);}
+.cat-hd i{font-size:11px;transition:transform .15s;}
+.cat-hd.open i{transform:rotate(90deg);}
+.card-list{padding:5px 7px 7px;display:flex;flex-direction:column;gap:3px;}
+.chip{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;border:0.5px solid var(--color-border-tertiary);cursor:grab;font-size:12px;color:var(--color-text-primary);background:var(--color-background-primary);user-select:none;}
+.chip:hover{background:var(--color-background-secondary);border-color:var(--color-border-secondary);}
+.chip:active{cursor:grabbing;opacity:.7;}
+.chip-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.plan-item{margin:8px;border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:12px;cursor:pointer;background:var(--color-background-primary);transition:border-color .12s;}
+.plan-item:hover{border-color:#1D9E75;background:#f0fdf8;}
+.plan-top{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.plan-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.plan-icon i{font-size:16px;}
+.plan-name{font-size:12px;font-weight:500;color:var(--color-text-primary);line-height:1.3;}
+.plan-desc{font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:8px;}
+.plan-meta{font-size:10px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:5px;}
+.plan-load{margin-top:9px;width:100%;height:28px;border:none;border-radius:6px;background:#1D9E75;color:#fff;font-size:11px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;}
+.plans-intro{padding:12px 12px 4px;font-size:11px;color:var(--color-text-tertiary);line-height:1.5;}
+.canvas-area{flex:1;overflow:hidden;position:relative;}
+.canvas-bg{position:absolute;inset:0;background-image:radial-gradient(circle,var(--color-border-tertiary) 1.2px,transparent 1.2px);background-size:22px 22px;pointer-events:none;}
+.canvas-scroll{position:absolute;inset:0;overflow:auto;}
+.canvas-inner{position:relative;width:2000px;height:1400px;}
+.conn-svg{position:absolute;inset:0;pointer-events:none;width:2000px;height:1400px;}
+.hint{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;transition:opacity .3s;width:80%;}
+.hint i{font-size:32px;color:var(--color-border-secondary);display:block;margin-bottom:10px;}
+.hint p{font-size:13px;color:var(--color-text-tertiary);line-height:1.6;}
+.card{position:absolute;background:var(--color-background-primary);border:1.5px solid var(--color-border-secondary);border-radius:10px;width:190px;cursor:move;user-select:none;transition:border-color .15s,box-shadow .15s;}
+.card:hover{border-color:var(--color-border-primary);}
+.card.sel{border-color:#1D9E75!important;box-shadow:0 0 0 3px rgba(29,158,117,.12);}
+.card.conn-src{border-color:#534AB7!important;box-shadow:0 0 0 3px rgba(83,74,183,.12);}
+.card.conn-hover{border-color:#1D9E75!important;}
+.card-hd{padding:9px 10px 7px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;gap:7px;}
+.card-hd-bar{width:3px;border-radius:2px;height:20px;flex-shrink:0;}
+.card-hd-label{font-size:12px;font-weight:500;color:var(--color-text-primary);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-bd{padding:8px 10px;}
+.cf{margin-bottom:6px;}
+.cf:last-child{margin-bottom:0;}
+.cf-label{font-size:9px;color:var(--color-text-tertiary);letter-spacing:.04em;margin-bottom:2px;display:flex;align-items:center;gap:3px;}
+.cf-type{font-size:8px;color:var(--color-text-tertiary);opacity:.6;}
+.cf-val{font-size:11px;padding:3px 6px;border-radius:5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);min-height:22px;cursor:text;word-break:break-word;}
+.cf-val.empty{color:var(--color-text-tertiary);font-style:italic;}
+.cf-dur{font-size:9px;color:#1D9E75;margin-top:2px;}
+.card-ft{padding:4px 10px 7px;display:flex;align-items:center;gap:6px;}
+.conn-btn{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:crosshair;display:flex;align-items:center;justify-content:center;}
+.conn-btn:hover{border-color:#534AB7;background:#EEEDFE;}
+.conn-btn i{font-size:9px;color:var(--color-text-tertiary);}
+.conn-btn:hover i{color:#534AB7;}
+.card-ft-pct{font-size:10px;color:var(--color-text-tertiary);flex:1;}
+.card-ft-edit{font-size:10px;color:#1D9E75;cursor:pointer;padding:2px 6px;border-radius:4px;}
+.card-ft-edit:hover{background:#E1F5EE;}
+.card-del{font-size:11px;color:var(--color-text-tertiary);cursor:pointer;padding:2px;}
+.card-del:hover{color:#E24B4A;}
+.rp{width:0;border-left:0.5px solid var(--color-border-tertiary);flex-shrink:0;background:var(--color-background-primary);overflow:visible;transition:width .2s;position:relative;}
+.rp.open{width:230px;}
+.rp-inner{width:230px;height:100%;overflow-y:auto;overflow-x:hidden;}
+.rp:not(.open) .rp-inner{visibility:hidden;}
+.rp-sec{padding:14px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.rp-sec-title{font-size:10px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:.05em;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.rp-field{margin-bottom:9px;}
+.rp-label{font-size:10px;color:var(--color-text-tertiary);margin-bottom:3px;display:block;}
+.rp-val{font-size:12px;color:var(--color-text-primary);line-height:1.5;}
+.org-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);}
+.org-row:last-of-type{border-bottom:none;}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;}
+.act-item{padding:7px 0;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:7px;align-items:flex-start;}
+.act-item:last-child{border-bottom:none;}
+.act-dot{width:6px;height:6px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.act-txt{font-size:11px;color:var(--color-text-primary);line-height:1.5;}
+.act-time{font-size:10px;color:var(--color-text-tertiary);}
+.add-link{font-size:11px;color:#1D9E75;cursor:pointer;display:flex;align-items:center;gap:3px;margin-top:6px;}
+.rp-toggle{position:absolute;left:-22px;top:50%;transform:translateY(-50%);width:22px;height:46px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-right:none;border-radius:7px 0 0 7px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:15;}
+.rp-toggle:hover{background:var(--color-background-secondary);}
+.rp-toggle i{font-size:13px;color:var(--color-text-secondary);transition:transform .2s;}
+.rp.open .rp-toggle i{transform:rotate(180deg);}
+.btm{height:34px;border-top:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;padding:0 14px;gap:14px;flex-shrink:0;background:var(--color-background-primary);}
+.btm-item{font-size:11px;color:var(--color-text-tertiary);display:flex;align-items:center;gap:4px;}
+.btm-item i{font-size:12px;}
+.zm{margin-left:auto;display:flex;align-items:center;gap:5px;}
+.zm-btn{width:20px;height:20px;border:0.5px solid var(--color-border-secondary);border-radius:4px;background:transparent;cursor:pointer;font-size:13px;color:var(--color-text-secondary);display:flex;align-items:center;justify-content:center;}
+.zm-btn:hover{background:var(--color-background-secondary);}
+.zm-val{font-size:11px;color:var(--color-text-secondary);min-width:32px;text-align:center;}
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;z-index:50;}
+.modal{background:var(--color-background-secondary);border-radius:12px;border:0.5px solid var(--color-border-secondary);width:370px;max-height:88%;display:flex;flex-direction:column;overflow:hidden;}
+.modal-head{padding:16px 18px 12px;background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);}
+.m-head-top{display:flex;align-items:center;gap:8px;}
+.m-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.m-icon i{font-size:15px;}
+.m-name-input{flex:1;font-size:15px;font-weight:500;color:var(--color-text-primary);border:none;background:transparent;outline:none;border-bottom:1.5px solid transparent;padding:2px 0;}
+.m-name-input:focus{border-bottom-color:#1D9E75;}
+.m-sub{font-size:12px;color:var(--color-text-secondary);margin-top:6px;}
+.m-cat-sel{font-size:11px;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);border-radius:6px;padding:3px 7px;background:var(--color-background-secondary);outline:none;cursor:pointer;margin-top:8px;}
+.modal-body{padding:14px 18px;overflow-y:auto;flex:1;}
+.field-block{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:10px;padding:12px;margin-bottom:10px;border-left:3px solid var(--color-border-secondary);transition:border-color .12s;}
+.field-block:focus-within{border-left-color:#1D9E75;}
+.fb-top{display:flex;align-items:center;gap:8px;margin-bottom:9px;}
+.fb-drag{color:var(--color-text-tertiary);font-size:14px;cursor:grab;flex-shrink:0;}
+.fb-title{flex:1;font-size:13px;font-weight:500;color:var(--color-text-primary);border:none;background:transparent;outline:none;border-bottom:1px solid var(--color-border-tertiary);padding:3px 2px;}
+.fb-title:focus{border-bottom-color:#1D9E75;}
+.fb-type-wrap{display:flex;align-items:center;gap:5px;flex-shrink:0;}
+.fb-type{font-size:11px;color:var(--color-text-secondary);border:0.5px solid var(--color-border-secondary);border-radius:6px;padding:4px 6px;background:var(--color-background-secondary);outline:none;cursor:pointer;}
+.fb-del{width:26px;height:26px;border:none;border-radius:6px;background:transparent;color:var(--color-text-tertiary);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.fb-del:hover{color:#E24B4A;background:#FCEBEB;}
+.fb-value{width:100%;height:34px;border:0.5px solid var(--color-border-secondary);border-radius:7px;background:var(--color-background-secondary);font-size:13px;padding:0 10px;color:var(--color-text-primary);outline:none;}
+.fb-value:focus{border-color:#1D9E75;background:var(--color-background-primary);}
+.fb-value::placeholder{color:var(--color-text-tertiary);}
+.fb-value-area{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:7px;background:var(--color-background-secondary);font-size:13px;padding:8px 10px;color:var(--color-text-primary);outline:none;resize:vertical;min-height:34px;font-family:var(--font-sans);}
+.fb-value-area:focus{border-color:#1D9E75;background:var(--color-background-primary);}
+.range-wrap{display:flex;align-items:center;gap:8px;}
+.range-wrap .fb-value{flex:1;text-align:center;}
+.range-sep{font-size:12px;color:var(--color-text-tertiary);flex-shrink:0;}
+.range-dur{margin-top:6px;font-size:11px;color:#1D9E75;display:flex;align-items:center;gap:4px;}
+.opt-builder{margin-top:4px;}
+.opt-row{display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.opt-radio{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--color-border-secondary);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.opt-radio.on{border-color:#1D9E75;}
+.opt-radio.on::after{content:'';width:7px;height:7px;border-radius:50%;background:#1D9E75;}
+.opt-check{width:14px;height:14px;border-radius:4px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.opt-check.on{border-color:#1D9E75;background:#1D9E75;}
+.opt-check.on i{color:#fff;font-size:10px;}
+.opt-input{flex:1;height:30px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:var(--color-background-secondary);font-size:12px;padding:0 8px;color:var(--color-text-primary);outline:none;}
+.opt-input:focus{border-color:#1D9E75;background:var(--color-background-primary);}
+.opt-del{width:24px;height:24px;border:none;background:transparent;color:var(--color-text-tertiary);cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:5px;}
+.opt-del:hover{color:#E24B4A;background:#FCEBEB;}
+.opt-add{font-size:11px;color:#1D9E75;cursor:pointer;display:flex;align-items:center;gap:4px;margin-top:4px;padding:4px 0;}
+.add-field-bar{display:flex;gap:6px;margin-top:4px;}
+.add-field-btn{flex:1;height:36px;border:0.5px dashed var(--color-border-secondary);border-radius:8px;background:var(--color-background-primary);color:#1D9E75;font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.add-field-btn:hover{background:#f0fdf8;border-color:#1D9E75;}
+.modal-foot{padding:12px 18px;background:var(--color-background-primary);border-top:0.5px solid var(--color-border-tertiary);display:flex;gap:8px;}
+.m-s{flex:1;height:36px;border:0.5px solid var(--color-border-secondary);border-radius:7px;background:transparent;color:var(--color-text-secondary);font-size:12px;cursor:pointer;}
+.m-p{flex:1.6;height:36px;border:none;border-radius:7px;background:#1D9E75;color:#fff;font-size:12px;font-weight:500;cursor:pointer;}
+.drop-zone{border:1.5px dashed var(--color-border-secondary);border-radius:8px;padding:20px;text-align:center;cursor:pointer;margin-bottom:12px;background:var(--color-background-primary);}
+.drop-zone:hover{border-color:#1D9E75;background:#f0fdf8;}
+.drop-zone i{font-size:24px;color:var(--color-text-tertiary);display:block;margin-bottom:6px;}
+.drop-zone p{font-size:12px;color:var(--color-text-secondary);}
+.drop-zone small{font-size:10px;color:var(--color-text-tertiary);}
+.imp-field{margin-bottom:11px;}
+.imp-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;display:block;}
+.imp-area{width:100%;border:0.5px solid var(--color-border-secondary);border-radius:7px;background:var(--color-background-primary);font-size:13px;padding:8px 10px;color:var(--color-text-primary);outline:none;resize:none;font-family:var(--font-sans);}
+.toast{position:absolute;bottom:44px;left:50%;transform:translateX(-50%);background:#1D3430;color:#9FE1CB;font-size:12px;padding:7px 16px;border-radius:20px;z-index:200;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap;}
+.toast.show{opacity:1;}
+.conn-mode-bar{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#EEEDFE;border:0.5px solid #AFA9EC;border-radius:20px;padding:5px 14px;font-size:12px;color:#3C3489;display:none;align-items:center;gap:8px;z-index:30;}
+.conn-mode-bar.show{display:flex;}
+.info-modal{background:var(--color-background-primary);border-radius:14px;border:0.5px solid var(--color-border-secondary);width:340px;overflow:hidden;}
+.info-head{padding:18px 18px 14px;display:flex;align-items:center;gap:11px;border-bottom:0.5px solid var(--color-border-tertiary);}
+.info-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.info-icon i{font-size:21px;}
+.info-name{font-size:16px;font-weight:500;color:var(--color-text-primary);}
+.info-cat{font-size:11px;color:var(--color-text-tertiary);margin-top:1px;}
+.info-body{padding:16px 18px;}
+.info-block{margin-bottom:14px;}
+.info-block:last-child{margin-bottom:0;}
+.info-block-title{font-size:10px;font-weight:500;color:var(--color-text-tertiary);letter-spacing:.05em;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.info-block-text{font-size:13px;color:var(--color-text-primary);line-height:1.55;}
+.info-fields{display:flex;flex-wrap:wrap;gap:5px;margin-top:2px;}
+.info-field-tag{font-size:11px;padding:3px 9px;border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary);border:0.5px solid var(--color-border-tertiary);}
+.info-foot{padding:0 18px 18px;display:flex;gap:8px;}
+.info-s{flex:1;height:36px;border:0.5px solid var(--color-border-secondary);border-radius:8px;background:transparent;color:var(--color-text-secondary);font-size:12px;cursor:pointer;}
+.info-p{flex:1.4;height:36px;border:none;border-radius:8px;background:#1D9E75;color:#fff;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+</style>
+
+<h2 class="sr-only">Planta v7 — menu com Caixa de Ferramentas e Outros Planos, incluindo planta-modelo do FIB16</h2>
+
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="logo-dot"><i class="ti ti-topology-star-3" aria-hidden="true"></i></div>
+    <span class="proj-name" id="projName" onclick="editTitle()">Nova planta</span>
+    <div class="tb-r">
+      <button class="tb-btn" onclick="clearAll()"><i class="ti ti-trash" aria-hidden="true"></i>Limpar</button>
+      <button class="tb-btn" onclick="toast('Histórico completo em breve!')"><i class="ti ti-history" aria-hidden="true"></i>Histórico</button>
+      <button class="tb-pri" onclick="toast('Planta publicada!')">Publicar planta</button>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <div class="sidebar" id="sb">
+      <div class="main-tabs">
+        <button class="main-tab on" id="tabTools" onclick="switchTab('tools')"><i class="ti ti-tool" aria-hidden="true"></i>Ferramentas</button>
+        <button class="main-tab" id="tabPlans" onclick="switchTab('plans')"><i class="ti ti-layout-grid" aria-hidden="true"></i>Outros Planos</button>
+      </div>
+
+      <div class="tab-pane" id="paneTools">
+        <div class="sb-top">
+          <div class="search-wrap">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input class="sb-search" id="sbSearch" placeholder="Buscar cartas..." autocomplete="off" oninput="onSearch(this.value)" onfocus="onSearch(this.value)">
+          </div>
+          <div class="suggest" id="suggest"></div>
+          <div class="add-row">
+            <button class="add-btn" onclick="openCreate()"><i class="ti ti-plus" aria-hidden="true"></i>Criar carta</button>
+            <button class="add-btn" onclick="openImport()"><i class="ti ti-upload" aria-hidden="true"></i>Importar</button>
+          </div>
+        </div>
+        <div id="catContainer"></div>
+      </div>
+
+      <div class="tab-pane hidden" id="panePlans">
+        <p class="plans-intro">Plantas-modelo já estruturadas. Carregue uma e preencha as cartas que já vêm prontas no canvas.</p>
+        <div id="plansContainer"></div>
+      </div>
+    </div>
+
+    <div class="canvas-area" id="canvasArea" ondragover="event.preventDefault()" ondrop="onDrop(event)">
+      <div class="canvas-bg"></div>
+      <div class="conn-mode-bar" id="connBar">
+        <i class="ti ti-plug" style="font-size:13px" aria-hidden="true"></i>
+        Modo conexão — clique em outra carta para ligar
+        <span style="cursor:pointer;color:#7F77DD;font-weight:500;" onclick="cancelConn()">Cancelar</span>
+      </div>
+      <div class="canvas-scroll" id="canvasScroll">
+        <div class="canvas-inner" id="ci">
+          <svg class="conn-svg" id="connSvg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+              <marker id="arrP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#534AB7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>
+            </defs>
+          </svg>
+        </div>
+      </div>
+      <div class="hint" id="hint">
+        <i class="ti ti-drag-drop" aria-hidden="true"></i>
+        <p>Arraste cartas da <strong>Caixa de Ferramentas</strong> para montar a planta,<br>ou abra <strong>Outros Planos</strong> e carregue um modelo pronto.</p>
+      </div>
+    </div>
+
+    <div class="rp open" id="rp">
+      <div class="rp-toggle" onclick="toggleRP()"><i class="ti ti-chevron-left" aria-hidden="true"></i></div>
+      <div class="rp-inner">
+        <div class="rp-sec">
+          <p class="rp-sec-title"><i class="ti ti-info-circle" style="font-size:12px" aria-hidden="true"></i>Sobre o projeto</p>
+          <div class="rp-field"><span class="rp-label">Título</span><p class="rp-val" style="font-weight:500;font-size:13px;" id="rpTitle">Nova planta</p></div>
+          <div class="rp-field" style="margin-bottom:0"><span class="rp-label">Descrição</span><p class="rp-val" id="rpDesc">Comece arrastando cartas ou carregue um plano-modelo.</p></div>
+        </div>
+        <div class="rp-sec">
+          <p class="rp-sec-title"><i class="ti ti-building-community" style="font-size:12px" aria-hidden="true"></i>Organizações</p>
+          <div id="rpOrgs">
+            <div class="org-row"><div class="av" style="width:26px;height:26px;background:#E1F5EE;color:#085041;">IC</div><div><p style="font-size:12px;font-weight:500;color:var(--color-text-primary);">Instituto Cidades</p><p style="font-size:10px;color:var(--color-text-tertiary);">Orquestrador</p></div></div>
+          </div>
+          <span class="add-link" onclick="toast('Adicionar organização em breve!')"><i class="ti ti-plus" style="font-size:11px" aria-hidden="true"></i>Adicionar organização</span>
+        </div>
+        <div class="rp-sec" style="border-bottom:none;">
+          <p class="rp-sec-title"><i class="ti ti-activity" style="font-size:12px" aria-hidden="true"></i>Histórico de atividades</p>
+          <div id="actFeed">
+            <div class="act-item"><div class="act-dot" style="background:#888780"></div><div><p class="act-txt">Planta criada</p><p class="act-time">01 jun, 09h00</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btm">
+    <span class="btm-item"><i class="ti ti-cards" aria-hidden="true"></i><span id="cCount">0 cartas</span></span>
+    <span class="btm-item"><i class="ti ti-link" aria-hidden="true"></i><span id="cnCount">0 conexões</span></span>
+    <div class="zm">
+      <button class="zm-btn" onclick="doZoom(-10)">−</button>
+      <span class="zm-val" id="zmVal">100%</span>
+      <button class="zm-btn" onclick="doZoom(10)">+</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="ov" id="ov" style="display:none;position:absolute;">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="m-head-top">
+          <div class="m-icon" id="mIcon"><i class="ti ti-cards" aria-hidden="true"></i></div>
+          <input class="m-name-input" id="mName" placeholder="Nome da carta">
+        </div>
+        <p class="m-sub" id="mSub"></p>
+        <select class="m-cat-sel" id="mCat" style="display:none"></select>
+      </div>
+      <div class="modal-body" id="mBody"></div>
+      <div class="modal-foot">
+        <button class="m-s" onclick="closeModal()">Cancelar</button>
+        <button class="m-p" id="mConfirm" onclick="confirmModal()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ov" id="infoOv" style="display:none;position:absolute;">
+    <div class="info-modal">
+      <div class="info-head">
+        <div class="info-icon" id="infoIcon"></div>
+        <div><div class="info-name" id="infoName"></div><div class="info-cat" id="infoCat"></div></div>
+      </div>
+      <div class="info-body">
+        <div class="info-block"><div class="info-block-title"><i class="ti ti-bulb" style="font-size:12px" aria-hidden="true"></i>O QUE É</div><div class="info-block-text" id="infoWhat"></div></div>
+        <div class="info-block"><div class="info-block-title"><i class="ti ti-arrow-guide" style="font-size:12px" aria-hidden="true"></i>COMO USAR</div><div class="info-block-text" id="infoHow"></div></div>
+        <div class="info-block"><div class="info-block-title"><i class="ti ti-forms" style="font-size:12px" aria-hidden="true"></i>CAMPOS</div><div class="info-fields" id="infoFields"></div></div>
+      </div>
+      <div class="info-foot">
+        <button class="info-s" onclick="closeInfo()">Fechar</button>
+        <button class="info-p" id="infoUse"><i class="ti ti-plus" style="font-size:13px" aria-hidden="true"></i>Usar esta carta</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CATS={
+  Essenciais:{color:'#1D9E75'},Atividades:{color:'#534AB7'},'Métodos':{color:'#D85A30'},
+  Financiamento:{color:'#BA7517'},'Comunicação':{color:'#993556'},Importadas:{color:'#888780'},FIB16:{color:'#2F4E9E'},
+};
+const TOOLBOX_CATS=['Essenciais','Atividades','Métodos','Financiamento','Comunicação','Importadas'];
+const TYPE_ICON={text:'ti-align-left',number:'ti-number',date:'ti-calendar',timerange:'ti-clock-hour-4',longtext:'ti-text-caption',select:'ti-list-check',multi:'ti-checkbox'};
+const TYPE_LABEL={text:'Texto curto',number:'Número',date:'Data',timerange:'Horário (intervalo)',longtext:'Parágrafo',select:'Opção única',multi:'Múltipla escolha'};
+
+const DEFS={
+  local:{label:'Local',cat:'Essenciais',icon:'ti-map-pin',what:'Define onde a ação acontece.',how:'Conecte a atividades para indicar onde ocorrem.',fields:[{k:'Endereço',v:'',t:'text'},{k:'Bairro',v:'',t:'text'},{k:'Cidade',v:'São Paulo',t:'text'}]},
+  data:{label:'Data',cat:'Essenciais',icon:'ti-calendar',what:'Marca o dia da ação.',how:'Digite os números e a data se formata sozinha.',fields:[{k:'Data',v:'',t:'date'},{k:'Dia da semana',v:'',t:'text'}]},
+  horario:{label:'Horário',cat:'Essenciais',icon:'ti-clock-hour-4',what:'Intervalo de tempo de uma atividade, com cálculo da duração.',how:'Preencha "das 09:00 às 11:30" e veja a duração.',fields:[{k:'Período',v:'',t:'timerange'}]},
+  duracao:{label:'Duração',cat:'Essenciais',icon:'ti-hourglass',what:'Quanto tempo leva, em minutos.',how:'Use quando sabe a duração mas não os horários.',fields:[{k:'Duração (minutos)',v:'',t:'number'},{k:'Observações',v:'',t:'text'}]},
+  publico:{label:'Público-alvo',cat:'Essenciais',icon:'ti-users',what:'Para quem a ação é destinada.',how:'Defina perfil e número esperado.',fields:[{k:'Perfil',v:'',t:'text'},{k:'Nº esperado',v:'',t:'number'}]},
+  workshop:{label:'Workshop',cat:'Atividades',icon:'ti-presentation',what:'Atividade formativa prática.',how:'Conecte a Local, Data e Horário.',fields:[{k:'Tema',v:'',t:'text'},{k:'Facilitador',v:'',t:'text'},{k:'Período',v:'',t:'timerange'},{k:'Modalidade',v:'',t:'select',opts:['Presencial','Online','Híbrido']}]},
+  caminhada:{label:'Caminhada',cat:'Atividades',icon:'ti-walk',what:'Percurso a pé pelo território.',how:'Defina percurso e distância.',fields:[{k:'Percurso',v:'',t:'text'},{k:'Distância (km)',v:'',t:'number'},{k:'Período',v:'',t:'timerange'}]},
+  coffee:{label:'Coffee Break',cat:'Atividades',icon:'ti-coffee',what:'Pausa para alimentação.',how:'Encaixe entre blocos de atividade.',fields:[{k:'Período',v:'',t:'timerange'},{k:'Fornecedor',v:'',t:'text'}]},
+  palestra:{label:'Palestra',cat:'Atividades',icon:'ti-microphone',what:'Apresentação expositiva.',how:'Defina tema e palestrante.',fields:[{k:'Tema',v:'',t:'text'},{k:'Palestrante',v:'',t:'text'},{k:'Período',v:'',t:'timerange'}]},
+  escuta:{label:'Escuta ativa',cat:'Métodos',icon:'ti-ear',what:'Coleta de percepções da comunidade.',how:'Registre objetivo e público.',fields:[{k:'Objetivo',v:'',t:'longtext'},{k:'Público',v:'',t:'text'}]},
+  mapeamento:{label:'Mapeamento',cat:'Métodos',icon:'ti-map',what:'Levantamento de elementos do território.',how:'Use no diagnóstico.',fields:[{k:'Área mapeada',v:'',t:'text'},{k:'Método',v:'',t:'text'}]},
+  edital:{label:'Edital',cat:'Financiamento',icon:'ti-file-text',what:'Recurso via chamada pública.',how:'Informe nome, valor e prazo.',fields:[{k:'Nome do edital',v:'',t:'text'},{k:'Valor (R$)',v:'',t:'number'},{k:'Prazo',v:'',t:'date'}]},
+  doacao:{label:'Doação',cat:'Financiamento',icon:'ti-heart',what:'Recurso recebido por doação.',how:'Informe origem e valor.',fields:[{k:'Origem',v:'',t:'text'},{k:'Valor (R$)',v:'',t:'number'}]},
+  release:{label:'Release',cat:'Comunicação',icon:'ti-speakerphone',what:'Texto de divulgação para imprensa.',how:'Defina veículos e data.',fields:[{k:'Veículos',v:'',t:'text'},{k:'Data de envio',v:'',t:'date'}]},
+  redessociais:{label:'Redes sociais',cat:'Comunicação',icon:'ti-brand-instagram',what:'Plano de publicação nas redes.',how:'Liste canais e datas.',fields:[{k:'Canais',v:'',t:'text'},{k:'Publicação',v:'',t:'date'}]},
+};
+
+const SETORES=['Governamental','Empresarial','Terceiro Setor','Comunidade Científica e Tecnológica'];
+const PRINCIPIOS=['Liberdade, privacidade e direitos humanos','Governança democrática e colaborativa','Universalidade','Diversidade','Inovação','Neutralidade da rede','Inimputabilidade da rede','Funcionalidade, segurança e estabilidade','Padronização e interoperabilidade','Ambiente legal e regulatório'];
+const ASPECTOS=['Gênero','Cor ou raça','Região','Idade ou geração','Pessoas com deficiência','Jovens','Grupos marginalizados','Outro'];
+const TEMAS=['Acesso e conectividade','Cidadania digital','Cibersegurança e boas práticas','Inclusão digital','Governança da IA','Proteção de dados, privacidade e segurança','Internet e meio ambiente','Letramento digital','Redes comunitárias','Regulação de plataformas','Outro'];
+
+const TEMPLATES={
+  fib16:{
+    name:'FIB16 — Proposta de Workshop',
+    desc:'Formulário completo de submissão de workshop para o 16º Fórum da Internet no Brasil e Pré-IGF 2025. As 6 partes já estruturadas em cartas.',
+    icon:'ti-forms',color:'#2F4E9E',meta:'18 cartas · 6 partes',
+    project:{title:'FIB16 — Proposta de Workshop',desc:'Submissão de workshop para o 16º Fórum da Internet no Brasil. Prazo: 18/08/2025. Avaliação anônima — não inserir dados de identificação nos campos de conteúdo.'},
+    cards:[
+      {key:'fib_contato1',label:'1A · Contato Responsável 1',icon:'ti-user-check',x:30,y:30,
+        what:'Pessoa principal de contato com a organização do FIB16. Dados importados da plataforma Cursos e Eventos.',
+        how:'Preencha nome, e-mail e telefone. Será o canal direto com a equipe organizadora.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Telefone com DDD',v:'',t:'text'}]},
+      {key:'fib_contato2',label:'1B · Contato Responsável 2',icon:'ti-user-plus',x:30,y:255,
+        what:'Segundo contato responsável, copiado em toda comunicação com o FIB.',
+        how:'Obrigatório. Informe nome, e-mail e telefone válidos.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Telefone com DDD',v:'',t:'text'}]},
+      {key:'fib_proponente',label:'2A · Proponente',icon:'ti-bulb',x:245,y:30,
+        what:'Pessoa ou organização que concebe e elabora a proposta. Setor e região contam na avaliação.',
+        how:'Indique tipo, nome, estado, cidade e setor. Marque se há co-proponente.',
+        fields:[{k:'Tipo',v:'',t:'select',opts:['Pessoa','Organização']},{k:'Nome',v:'',t:'text'},{k:'Estado (UF)',v:'',t:'text'},{k:'Cidade',v:'',t:'text'},{k:'Setor',v:'',t:'select',opts:SETORES},{k:'Tem co-proponente?',v:'',t:'select',opts:['Sim','Não']}]},
+      {key:'fib_coproponente',label:'2B · Co-proponente (opcional)',icon:'ti-users',x:245,y:355,
+        what:'Pessoa ou organização que colabora na concepção. Só preencher se houver co-proponente.',
+        how:'Mesmos campos do proponente.',
+        fields:[{k:'Tipo',v:'',t:'select',opts:['Pessoa','Organização']},{k:'Nome',v:'',t:'text'},{k:'Estado (UF)',v:'',t:'text'},{k:'Cidade',v:'',t:'text'},{k:'Setor',v:'',t:'select',opts:SETORES}]},
+      {key:'fib_titulo',label:'3 · Título do Workshop',icon:'ti-heading',x:460,y:30,
+        what:'Título da proposta, até 100 caracteres.',how:'Sem identificar proponente. Avaliação é anônima.',
+        fields:[{k:'Título (máx. 100)',v:'',t:'text'}]},
+      {key:'fib_resumo',label:'3 · Resumo',icon:'ti-file-text',x:460,y:160,
+        what:'Resumo do workshop, até 500 caracteres.',how:'Descreva a proposta de forma concisa.',
+        fields:[{k:'Resumo (máx. 500)',v:'',t:'longtext'}]},
+      {key:'fib_objetivos',label:'3 · Objetivos e conteúdos',icon:'ti-target',x:460,y:320,
+        what:'Objetivos do workshop e conteúdos discutidos, até 2000 caracteres.',how:'Detalhe o que será abordado.',
+        fields:[{k:'Objetivos (máx. 2000)',v:'',t:'longtext'}]},
+      {key:'fib_diversidade',label:'3 · Diversidade de perspectivas',icon:'ti-arrows-shuffle',x:675,y:30,
+        what:'Como a proposta contempla perspectivas diversas, inclusive divergentes. Até 1000 caracteres.',how:'Explique a pluralidade de olhares.',
+        fields:[{k:'Diversidade (máx. 1000)',v:'',t:'longtext'}]},
+      {key:'fib_relevancia',label:'3 · Relevância (Governança)',icon:'ti-world',x:675,y:190,
+        what:'Por que o workshop é relevante para o debate de governança da Internet. Até 2000 caracteres.',how:'Justifique a relevância.',
+        fields:[{k:'Relevância (máx. 2000)',v:'',t:'longtext'}]},
+      {key:'fib_aspectos',label:'3 · Aspectos de diversidade',icon:'ti-checkbox',x:675,y:350,
+        what:'Selecione até 3 aspectos de diversidade relevantes.',how:'Marque no máximo 3.',
+        fields:[{k:'Aspectos (até 3)',v:[],t:'multi',opts:ASPECTOS}]},
+      {key:'fib_integracao',label:'3 · Integração da diversidade',icon:'ti-puzzle',x:890,y:30,
+        what:'Como a proposta integrará os aspectos de diversidade. Até 1000 caracteres.',how:'Justifique a integração.',
+        fields:[{k:'Integração (máx. 1000)',v:'',t:'longtext'}]},
+      {key:'fib_metodologia',label:'3 · Metodologia multissetorial',icon:'ti-sitemap',x:890,y:190,
+        what:'Como será estruturada a participação dos palestrantes. Lembre: workshop dura 90 min. Até 1000 caracteres.',how:'Indique pergunta orientadora, tempo por palestrante, blocos.',
+        fields:[{k:'Metodologia (máx. 1000)',v:'',t:'longtext'}]},
+      {key:'fib_engajamento',label:'3 · Engajamento da audiência',icon:'ti-broadcast',x:890,y:350,
+        what:'Como envolver participantes presenciais e remotos. Até 1000 caracteres.',how:'Cite redes sociais, hashtags, chat etc.',
+        fields:[{k:'Engajamento (máx. 1000)',v:'',t:'longtext'}]},
+      {key:'fib_resultados',label:'3 · Resultados pretendidos',icon:'ti-flag',x:890,y:510,
+        what:'Resultados esperados para o workshop. Até 1000 caracteres.',how:'Descreva o que se espera alcançar.',
+        fields:[{k:'Resultados (máx. 1000)',v:'',t:'longtext'}]},
+      {key:'fib_principio',label:'4 · Princípio do Decálogo',icon:'ti-scale',x:1105,y:30,
+        what:'Princípio do Decálogo CGI.br com que o workshop mais se identifica.',how:'Escolha um.',
+        fields:[{k:'Princípio',v:'',t:'select',opts:PRINCIPIOS}]},
+      {key:'fib_temas',label:'4 · Temas do workshop',icon:'ti-tags',x:1105,y:160,
+        what:'Indique de 1 a 3 temas relacionados ao workshop (de 77 temas em 11 macrotemas).',how:'Marque até 3.',
+        fields:[{k:'Temas (1 a 3)',v:[],t:'multi',opts:TEMAS}]},
+      {key:'fib_palestrante_gov',label:'5A · Palestrante — Governamental',icon:'ti-building-bank',x:1320,y:30,
+        what:'Palestrante do setor governamental (obrigatório 1 de cada setor).',how:'Nome, e-mail e indicação de apoio.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Setor',v:'Governamental',t:'select',opts:SETORES},{k:'Indicar para apoio?',v:'',t:'select',opts:['Sim','Não']}]},
+      {key:'fib_palestrante_emp',label:'5A · Palestrante — Empresarial',icon:'ti-briefcase',x:1320,y:255,
+        what:'Palestrante do setor empresarial.',how:'Nome, e-mail e indicação de apoio.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Setor',v:'Empresarial',t:'select',opts:SETORES},{k:'Indicar para apoio?',v:'',t:'select',opts:['Sim','Não']}]},
+      {key:'fib_palestrante_ts',label:'5A · Palestrante — Terceiro Setor',icon:'ti-heart-handshake',x:1320,y:480,
+        what:'Palestrante do terceiro setor.',how:'Nome, e-mail e indicação de apoio.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Setor',v:'Terceiro Setor',t:'select',opts:SETORES},{k:'Indicar para apoio?',v:'',t:'select',opts:['Sim','Não']}]},
+      {key:'fib_palestrante_cc',label:'5A · Palestrante — Com. Científica',icon:'ti-microscope',x:1320,y:705,
+        what:'Palestrante da comunidade científica e tecnológica.',how:'Nome, e-mail e indicação de apoio.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Setor',v:'Comunidade Científica e Tecnológica',t:'select',opts:SETORES},{k:'Indicar para apoio?',v:'',t:'select',opts:['Sim','Não']}]},
+      {key:'fib_moderador',label:'5B · Moderador(a)',icon:'ti-user-cog',x:1535,y:30,
+        what:'Uma pessoa responsável pela moderação (obrigatório).',how:'Nome, e-mail e setor.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Setor',v:'',t:'select',opts:SETORES}]},
+      {key:'fib_relator',label:'5C · Relator(a)',icon:'ti-notes',x:1535,y:255,
+        what:'Uma pessoa responsável pela relatoria (obrigatório). Envia o relatório até 7 dias após o FIB16.',how:'Nome, e-mail e setor.',
+        fields:[{k:'Nome',v:'',t:'text'},{k:'E-mail',v:'',t:'text'},{k:'Setor',v:'',t:'select',opts:SETORES}]},
+    ]
+  }
+};
+
+let cards=[],conns=[],dragType=null,dragId=null,dragOX=0,dragOY=0;
+let connMode=false,connFrom=null,zoom=100;
+let mState={mode:null,editId:null,cat:'Atividades',name:'',icon:'ti-cards',color:'#534AB7',fields:[]};
+
+function switchTab(tab){
+  document.getElementById('tabTools').classList.toggle('on',tab==='tools');
+  document.getElementById('tabPlans').classList.toggle('on',tab==='plans');
+  document.getElementById('paneTools').classList.toggle('hidden',tab!=='tools');
+  document.getElementById('panePlans').classList.toggle('hidden',tab!=='plans');
+}
+
+function buildToolbox(){
+  const cont=document.getElementById('catContainer');
+  cont.innerHTML='';
+  TOOLBOX_CATS.forEach((cat,ci)=>{
+    const types=Object.keys(DEFS).filter(t=>DEFS[t].cat===cat);
+    if(cat==='Importadas'&&types.length===0)return;
+    const open=ci<2;
+    const div=document.createElement('div');
+    div.innerHTML=`
+      <div class="cat-hd ${open?'open':''}" onclick="toggleCat(this)"><span>${cat}</span><i class="ti ti-chevron-right" aria-hidden="true"></i></div>
+      <div class="card-list" style="display:${open?'flex':'none'}">
+        ${types.map(t=>`<div class="chip" draggable="true" data-type="${t}" ondragstart="ds(event)" ondblclick="openInfo('${t}')" title="Duplo clique para detalhes"><span class="chip-dot" style="background:${CATS[cat].color}"></span><i class="ti ${DEFS[t].icon}" style="font-size:12px;color:${CATS[cat].color}" aria-hidden="true"></i>${DEFS[t].label}</div>`).join('')}
+      </div>`;
+    cont.appendChild(div);
+  });
+}
+
+function buildPlans(){
+  const cont=document.getElementById('plansContainer');
+  cont.innerHTML='';
+  Object.keys(TEMPLATES).forEach(k=>{
+    const t=TEMPLATES[k];
+    const div=document.createElement('div');
+    div.className='plan-item';
+    div.onclick=()=>loadTemplate(k);
+    div.innerHTML=`
+      <div class="plan-top">
+        <div class="plan-icon" style="background:${t.color}22"><i class="ti ${t.icon}" style="color:${t.color}" aria-hidden="true"></i></div>
+        <div class="plan-name">${t.name}</div>
+      </div>
+      <div class="plan-desc">${t.desc}</div>
+      <div class="plan-meta"><i class="ti ti-stack-2" style="font-size:11px" aria-hidden="true"></i>${t.meta}</div>
+      <button class="plan-load" onclick="event.stopPropagation();loadTemplate('${k}')"><i class="ti ti-download" style="font-size:12px" aria-hidden="true"></i>Carregar plano</button>`;
+    cont.appendChild(div);
+  });
+}
+
+function loadTemplate(key){
+  const t=TEMPLATES[key];if(!t)return;
+  cards=[];conns=[];
+  document.getElementById('ci').querySelectorAll('.card').forEach(e=>e.remove());
+  document.getElementById('connSvg').querySelectorAll('path.cl').forEach(p=>p.remove());
+  t.cards.forEach(c=>{
+    DEFS[c.key]={label:c.label,cat:'FIB16',icon:c.icon,what:c.what,how:c.how,fields:cloneFields(c.fields)};
+    const id='k'+Date.now()+Math.random().toString(36).slice(2,6);
+    cards.push({id,type:c.key,x:c.x,y:c.y,fields:cloneFields(c.fields)});
+  });
+  cards.forEach(c=>renderCardEl(c.id));
+  document.getElementById('hint').style.opacity='0';
+  document.getElementById('projName').textContent=t.project.title;
+  document.getElementById('rpTitle').textContent=t.project.title;
+  document.getElementById('rpDesc').textContent=t.project.desc;
+  addAct('Plano <strong>'+t.name+'</strong> carregado','#2F4E9E');
+  updateCounts();
+  switchTab('tools');
+  toast('Plano "'+t.name+'" carregado — preencha as cartas!');
+}
+
+function onSearch(q){
+  const sug=document.getElementById('suggest');
+  q=q.trim().toLowerCase();
+  if(!q){sug.classList.remove('show');return;}
+  const matches=Object.keys(DEFS).filter(t=>DEFS[t].cat!=='FIB16'&&DEFS[t].label.toLowerCase().includes(q));
+  if(!matches.length){
+    sug.innerHTML=`<div class="sug-empty">Nenhuma carta encontrada.<br><span style="color:#1D9E75;cursor:pointer;" onclick="document.getElementById('suggest').classList.remove('show');openCreate('${q.replace(/'/g,'')}')">Criar "${q}"</span></div>`;
+    sug.classList.add('show');return;
+  }
+  sug.innerHTML=matches.map(t=>{const d=DEFS[t];return `<div class="sug-item" onclick="addFromSearch('${t}')"><span class="chip-dot" style="background:${CATS[d.cat].color}"></span><i class="ti ${d.icon}" style="font-size:13px;color:${CATS[d.cat].color}" aria-hidden="true"></i>${d.label}<span class="sug-cat">${d.cat}</span></div>`;}).join('');
+  sug.classList.add('show');
+}
+function addFromSearch(type){
+  document.getElementById('suggest').classList.remove('show');
+  document.getElementById('sbSearch').value='';
+  placeCard(type,120+Math.random()*200,100+Math.random()*120);
+  toast('Carta "'+DEFS[type].label+'" adicionada');
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.sb-top')){const s=document.getElementById('suggest');if(s)s.classList.remove('show');}});
+
+function ds(e){dragType=e.currentTarget.dataset.type;}
+function onDrop(e){
+  e.preventDefault();
+  if(!dragType)return;
+  const ci=document.getElementById('ci').getBoundingClientRect();
+  placeCard(dragType,(e.clientX-ci.left)/(zoom/100)-93,(e.clientY-ci.top)/(zoom/100)-50);
+  dragType=null;
+}
+function cloneFields(fields){return fields.map(f=>({...f,v:Array.isArray(f.v)?[...f.v]:f.v,opts:f.opts?[...f.opts]:undefined}));}
+function placeCard(type,x,y){
+  const def=DEFS[type];if(!def)return;
+  const id='k'+Date.now()+Math.random().toString(36).slice(2,5);
+  cards.push({id,type,x:Math.max(8,x),y:Math.max(8,y),fields:cloneFields(def.fields)});
+  renderCardEl(id);
+  document.getElementById('hint').style.opacity='0';
+  addAct('Carta <strong>'+def.label+'</strong> adicionada',CATS[def.cat].color);
+  updateCounts();
+}
+
+function isFilled(f){if(Array.isArray(f.v))return f.v.length>0;return f.v!==''&&f.v!=null;}
+function minutesBetween(range){
+  if(!range||typeof range!=='string'||!range.includes('-'))return null;
+  const[a,b]=range.split('-');
+  if(!/^\d{2}:\d{2}$/.test(a)||!/^\d{2}:\d{2}$/.test(b))return null;
+  const[ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);
+  let diff=(bh*60+bm)-(ah*60+am);if(diff<0)diff+=1440;return diff;
+}
+function fmtDur(min){if(min==null)return '';const h=Math.floor(min/60),m=min%60;if(h&&m)return `${h}h${String(m).padStart(2,'0')}`;if(h)return `${h}h`;return `${m}min`;}
+function fmtVal(f){
+  if(Array.isArray(f.v))return f.v.length?f.v.join(', '):null;
+  if(f.v===''||f.v==null)return null;
+  if(f.t==='date'){const d=new Date(f.v+'T00:00:00');if(!isNaN(d))return d.toLocaleDateString('pt-BR');}
+  if(f.t==='timerange'){if(!f.v.includes('-'))return null;const[a,b]=f.v.split('-');if(!a||!b)return null;return `${a} às ${b}`;}
+  if(f.t==='number'&&(f.k||'').toLowerCase().includes('minuto'))return fmtDur(parseInt(f.v));
+  return f.v;
+}
+
+function renderCardEl(id){
+  const card=cards.find(c=>c.id===id);if(!card)return;
+  const def=DEFS[card.type];
+  const color=CATS[def.cat].color;
+  const old=document.getElementById(id);if(old)old.remove();
+  const el=document.createElement('div');
+  el.className='card';el.id=id;
+  el.style.left=card.x+'px';el.style.top=card.y+'px';
+  const filled=card.fields.filter(isFilled).length;
+  const total=card.fields.length;
+  const done=filled===total&&total>0;
+  el.innerHTML=`
+    <div class="card-hd">
+      <div class="card-hd-bar" style="background:${color}"></div>
+      <i class="ti ${def.icon}" style="font-size:13px;color:${color}" aria-hidden="true"></i>
+      <span class="card-hd-label">${def.label}</span>
+      <span>${done?'<i class="ti ti-circle-check" style="color:#1D9E75;font-size:13px;" aria-hidden="true"></i>':''}</span>
+    </div>
+    <div class="card-bd">
+      ${card.fields.slice(0,2).map(f=>{
+        const fv=fmtVal(f);let dur='';
+        if(f.t==='timerange'){const m=minutesBetween(f.v);if(m!=null)dur=`<div class="cf-dur"><i class="ti ti-hourglass-low" style="font-size:9px" aria-hidden="true"></i> ${fmtDur(m)} de duração</div>`;}
+        return `<div class="cf"><div class="cf-label">${(f.k||'').toUpperCase()}</div><div class="cf-val ${fv!==null?'':'empty'}" onclick="openEdit('${id}')">${fv!==null?fv:'Toque para preencher'}</div>${dur}</div>`;
+      }).join('')}
+      ${total>2?`<div style="font-size:10px;color:var(--color-text-tertiary);margin-top:3px;">+${total-2} campo${total-2>1?'s':''} • <span style="color:#1D9E75;cursor:pointer;" onclick="openEdit('${id}')">ver todos</span></div>`:''}
+    </div>
+    <div class="card-ft">
+      <div class="conn-btn" title="Conectar" onclick="startConn(event,'${id}')"><i class="ti ti-plug" aria-hidden="true"></i></div>
+      <span class="card-ft-pct">${filled}/${total} campos</span>
+      <span class="card-ft-edit" onclick="openEdit('${id}')">Editar</span>
+      <span class="card-del" title="Remover" onclick="removeCard('${id}')"><i class="ti ti-x" aria-hidden="true"></i></span>
+    </div>`;
+  el.addEventListener('mousedown',startDrag);
+  el.addEventListener('mouseenter',()=>{if(connMode&&connFrom!==id)el.classList.add('conn-hover');});
+  el.addEventListener('mouseleave',()=>el.classList.remove('conn-hover'));
+  el.addEventListener('click',e=>{
+    if(connMode&&connFrom&&connFrom!==id){finishConn(id);return;}
+    document.querySelectorAll('.card.sel').forEach(c=>c.classList.remove('sel'));
+    el.classList.add('sel');
+  });
+  document.getElementById('ci').appendChild(el);
+  drawConns();
+}
+
+function startDrag(e){
+  if(e.target.closest('.conn-btn')||e.target.closest('.card-ft-edit')||e.target.closest('.card-del')||e.target.classList.contains('cf-val'))return;
+  dragId=e.currentTarget.id;
+  const r=e.currentTarget.getBoundingClientRect();
+  dragOX=(e.clientX-r.left)/(zoom/100);dragOY=(e.clientY-r.top)/(zoom/100);
+  e.currentTarget.style.zIndex=20;
+  document.addEventListener('mousemove',onDm);document.addEventListener('mouseup',onDu);
+  e.preventDefault();
+}
+function onDm(e){
+  if(!dragId)return;
+  const ci=document.getElementById('ci').getBoundingClientRect();
+  const el=document.getElementById(dragId);if(!el)return;
+  const x=Math.max(0,(e.clientX-ci.left)/(zoom/100)-dragOX);
+  const y=Math.max(0,(e.clientY-ci.top)/(zoom/100)-dragOY);
+  el.style.left=x+'px';el.style.top=y+'px';
+  const c=cards.find(c=>c.id===dragId);if(c){c.x=x;c.y=y;}
+  drawConns();
+}
+function onDu(){if(dragId){const el=document.getElementById(dragId);if(el)el.style.zIndex='';}dragId=null;document.removeEventListener('mousemove',onDm);document.removeEventListener('mouseup',onDu);}
+
+function startConn(e,id){e.stopPropagation();if(connMode&&connFrom===id){cancelConn();return;}connMode=true;connFrom=id;document.getElementById('connBar').classList.add('show');document.querySelectorAll('.card').forEach(c=>c.classList.remove('conn-src','sel'));document.getElementById(id).classList.add('conn-src');}
+function cancelConn(){connMode=false;connFrom=null;document.getElementById('connBar').classList.remove('show');document.querySelectorAll('.card').forEach(c=>c.classList.remove('conn-src','conn-hover'));}
+function finishConn(toId){
+  const exists=conns.find(c=>(c.f===connFrom&&c.t===toId)||(c.f===toId&&c.t===connFrom));
+  if(!exists){conns.push({f:connFrom,t:toId});addAct('<strong>'+DEFS[cards.find(c=>c.id===connFrom).type].label+'</strong> → <strong>'+DEFS[cards.find(c=>c.id===toId).type].label+'</strong> conectadas','#534AB7');updateCounts();drawConns();}
+  cancelConn();
+}
+function removeCard(id){
+  conns=conns.filter(c=>c.f!==id&&c.t!==id);
+  const idx=cards.findIndex(c=>c.id===id);
+  if(idx>=0){addAct('Carta <strong>'+DEFS[cards[idx].type].label+'</strong> removida','#E24B4A');cards.splice(idx,1);}
+  const el=document.getElementById(id);if(el)el.remove();
+  if(!cards.length)document.getElementById('hint').style.opacity='1';
+  updateCounts();drawConns();
+}
+function drawConns(){
+  const svg=document.getElementById('connSvg');
+  svg.querySelectorAll('path.cl').forEach(p=>p.remove());
+  const cr=document.getElementById('ci').getBoundingClientRect();const sc=zoom/100;
+  conns.forEach(conn=>{
+    const a=document.getElementById(conn.f),b=document.getElementById(conn.t);if(!a||!b)return;
+    const ar=a.getBoundingClientRect(),br=b.getBoundingClientRect();
+    const x1=(ar.left-cr.left)/sc+ar.width/sc/2,y1=(ar.top-cr.top)/sc+ar.height/sc-4;
+    const x2=(br.left-cr.left)/sc+br.width/sc/2,y2=(br.top-cr.top)/sc+4;
+    const my=(y1+y2)/2;
+    const c1=CATS[DEFS[cards.find(c=>c.id===conn.f).type].cat].color;
+    const c2=CATS[DEFS[cards.find(c=>c.id===conn.t).type].cat].color;
+    const col=c1===c2?c1:'#1D9E75';
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',`M${x1} ${y1} C${x1} ${my} ${x2} ${my} ${x2} ${y2}`);
+    p.setAttribute('class','cl');p.setAttribute('fill','none');p.setAttribute('stroke',col);p.setAttribute('stroke-width','2');p.setAttribute('opacity','.65');
+    p.setAttribute('marker-end',`url(#${col==='#534AB7'?'arrP':'arr'})`);
+    svg.appendChild(p);
+  });
+}
+function toggleCat(h){const l=h.nextElementSibling;const open=h.classList.contains('open');l.style.display=open?'none':'flex';h.classList.toggle('open',!open);}
+function toggleRP(){document.getElementById('rp').classList.toggle('open');setTimeout(drawConns,220);}
+
+function openInfo(type){
+  const d=DEFS[type];if(!d)return;
+  const color=CATS[d.cat].color;
+  const ic=document.getElementById('infoIcon');
+  ic.style.background=color+'22';ic.innerHTML=`<i class="ti ${d.icon}" style="color:${color}" aria-hidden="true"></i>`;
+  document.getElementById('infoName').textContent=d.label;
+  document.getElementById('infoCat').textContent=d.cat;
+  document.getElementById('infoWhat').textContent=d.what||'Carta personalizada.';
+  document.getElementById('infoHow').textContent=d.how||'Arraste para o canvas e preencha.';
+  document.getElementById('infoFields').innerHTML=d.fields.map(f=>`<span class="info-field-tag">${f.k||'campo'} · ${TYPE_LABEL[f.t]||'texto'}</span>`).join('');
+  document.getElementById('infoUse').onclick=()=>{closeInfo();placeCard(type,120+Math.random()*180,100+Math.random()*100);toast('Carta "'+d.label+'" adicionada');};
+  document.getElementById('infoOv').style.display='flex';
+}
+function closeInfo(){document.getElementById('infoOv').style.display='none';}
+
+function openEdit(id){
+  const card=cards.find(c=>c.id===id);if(!card)return;
+  const def=DEFS[card.type];
+  mState={mode:'edit',editId:id,cat:def.cat,name:def.label,icon:def.icon,color:CATS[def.cat].color,fields:cloneFields(card.fields)};
+  renderModal('Preencha os valores, edite os títulos ou adicione campos.',false);
+}
+function openCreate(presetName){
+  mState={mode:'create',editId:null,cat:'Atividades',name:presetName||'',icon:'ti-cards',color:CATS['Atividades'].color,fields:[{k:'',v:'',t:'text'}]};
+  renderModal('Monte os campos da carta e já preencha se quiser.',true);
+}
+function openImport(){
+  mState={mode:'import'};
+  document.getElementById('ov').style.display='flex';
+  document.getElementById('mIcon').style.background='#F1EFE8';
+  document.getElementById('mIcon').innerHTML='<i class="ti ti-upload" style="color:#5F5E5A" aria-hidden="true"></i>';
+  document.getElementById('mName').value='';document.getElementById('mName').placeholder='Título do arquivo';
+  document.getElementById('mSub').textContent='O arquivo vira uma carta reutilizável na planta.';
+  document.getElementById('mCat').style.display='none';
+  document.getElementById('mBody').innerHTML=`
+    <div class="drop-zone" onclick="toast('Selecionador de arquivo em breve!')"><i class="ti ti-cloud-upload" aria-hidden="true"></i><p>Clique para escolher um arquivo</p><small>PDF, XLSX, CSV, DOCX</small></div>
+    <div class="imp-field"><span class="imp-label">Descrição do arquivo</span><textarea class="imp-area" id="impDesc" rows="3" placeholder="O que este arquivo representa?"></textarea></div>`;
+  document.getElementById('mConfirm').textContent='Importar carta';
+}
+
+function renderModal(sub,isCreate){
+  document.getElementById('ov').style.display='flex';
+  document.getElementById('suggest').classList.remove('show');
+  document.getElementById('mIcon').style.background=mState.color+'22';
+  document.getElementById('mIcon').innerHTML=`<i class="ti ${mState.icon}" style="color:${mState.color}" aria-hidden="true"></i>`;
+  const nameInput=document.getElementById('mName');
+  nameInput.value=mState.name;nameInput.placeholder='Nome da carta';
+  nameInput.oninput=()=>{mState.name=nameInput.value;};
+  document.getElementById('mSub').textContent=sub;
+  const catSel=document.getElementById('mCat');
+  if(isCreate){
+    catSel.style.display='inline-block';
+    catSel.innerHTML=TOOLBOX_CATS.filter(c=>c!=='Importadas').map(c=>`<option ${c===mState.cat?'selected':''}>${c}</option>`).join('');
+    catSel.onchange=()=>{mState.cat=catSel.value;mState.color=CATS[catSel.value].color;document.getElementById('mIcon').style.background=mState.color+'22';document.getElementById('mIcon').querySelector('i').style.color=mState.color;};
+  } else catSel.style.display='none';
+  document.getElementById('mConfirm').textContent=isCreate?'Criar e adicionar':'Salvar carta';
+  renderFields();
+}
+
+function renderFields(){
+  const body=document.getElementById('mBody');
+  let html='';
+  mState.fields.forEach((f,i)=>{
+    html+=`<div class="field-block">
+      <div class="fb-top">
+        <i class="ti ti-grip-vertical fb-drag" aria-hidden="true"></i>
+        <input class="fb-title" value="${(f.k||'').replace(/"/g,'&quot;')}" placeholder="Título do campo" oninput="upTitle(${i},this.value)">
+        <div class="fb-type-wrap">
+          <select class="fb-type" onchange="upType(${i},this.value)">${Object.keys(TYPE_LABEL).map(tk=>`<option value="${tk}" ${f.t===tk?'selected':''}>${TYPE_LABEL[tk]}</option>`).join('')}</select>
+          <button class="fb-del" onclick="delField(${i})" title="Remover campo"><i class="ti ti-trash" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      ${renderValInput(f,i)}
+    </div>`;
+  });
+  html+=`<div class="add-field-bar"><button class="add-field-btn" onclick="addField()"><i class="ti ti-plus" aria-hidden="true"></i>Adicionar campo</button></div>`;
+  body.innerHTML=html;
+}
+function renderValInput(f,i){
+  if(f.t==='longtext')return `<textarea class="fb-value-area" rows="2" placeholder="Escreva aqui..." oninput="upVal(${i},this.value)">${(f.v||'')}</textarea>`;
+  if(f.t==='number'){const isMin=(f.k||'').toLowerCase().includes('minuto');return `<input class="fb-value" type="number" value="${f.v||''}" placeholder="${isMin?'minutos':'0'}" oninput="upVal(${i},this.value)">`;}
+  if(f.t==='date')return `<input class="fb-value" type="text" inputmode="numeric" maxlength="10" value="${f.v?dateISOtoBR(f.v):''}" placeholder="dd/mm/aaaa" oninput="upDate(${i},this)">`;
+  if(f.t==='timerange'){
+    const[a,b]=(f.v&&f.v.includes('-'))?f.v.split('-'):['',''];const m=minutesBetween(f.v);
+    return `<div class="range-wrap"><input class="fb-value" type="text" inputmode="numeric" maxlength="5" value="${a}" placeholder="hh:mm" oninput="upRange(${i},'a',this)"><span class="range-sep">até</span><input class="fb-value" type="text" inputmode="numeric" maxlength="5" value="${b}" placeholder="hh:mm" oninput="upRange(${i},'b',this)"></div><div class="range-dur" id="rangeDur${i}" style="${m!=null?'':'display:none'}"><i class="ti ti-hourglass-low" style="font-size:11px" aria-hidden="true"></i> ${m!=null?fmtDur(m)+' de duração':''}</div>`;
+  }
+  if(f.t==='select')return renderOptBuilder(f,i,false);
+  if(f.t==='multi')return renderOptBuilder(f,i,true);
+  return `<input class="fb-value" value="${(f.v||'').replace(/"/g,'&quot;')}" placeholder="Resposta..." oninput="upVal(${i},this.value)">`;
+}
+function renderOptBuilder(f,i,multi){
+  if(!f.opts)f.opts=[''];
+  if(multi&&!Array.isArray(f.v))f.v=[];
+  let html='<div class="opt-builder">';
+  f.opts.forEach((o,oi)=>{
+    let sel;
+    if(multi)sel=Array.isArray(f.v)&&f.v.includes(o)&&o!=='';
+    else sel=f.v===o&&o!=='';
+    const ctrl=multi
+      ?`<div class="opt-check ${sel?'on':''}" onclick="toggleMulti(${i},${oi})">${sel?'<i class="ti ti-check" aria-hidden="true"></i>':''}</div>`
+      :`<div class="opt-radio ${sel?'on':''}" onclick="selectOpt(${i},${oi})"></div>`;
+    html+=`<div class="opt-row">${ctrl}<input class="opt-input" value="${(o||'').replace(/"/g,'&quot;')}" placeholder="Opção ${oi+1}" oninput="upOpt(${i},${oi},this.value)"><button class="opt-del" onclick="delOpt(${i},${oi},${multi})"><i class="ti ti-x" aria-hidden="true"></i></button></div>`;
+  });
+  html+=`<span class="opt-add" onclick="addOpt(${i})"><i class="ti ti-plus" style="font-size:12px" aria-hidden="true"></i>Adicionar opção</span></div>`;
+  return html;
+}
+function dateISOtoBR(iso){if(!iso)return '';if(iso.includes('/'))return iso;const p=iso.split('-');if(p.length===3)return `${p[2]}/${p[1]}/${p[0]}`;return iso;}
+function upTitle(i,v){mState.fields[i].k=v;}
+function upVal(i,v){mState.fields[i].v=v;}
+function upType(i,v){const f=mState.fields[i];f.t=v;if((v==='select'||v==='multi')&&!f.opts)f.opts=[''];if(v==='multi')f.v=[];else if(Array.isArray(f.v))f.v='';if(v==='timerange')f.v='';if(v==='number'&&isNaN(parseFloat(f.v)))f.v='';renderFields();}
+function delField(i){mState.fields.splice(i,1);renderFields();}
+function addField(){mState.fields.push({k:'',v:'',t:'text'});renderFields();}
+function maskTime(raw){let d=raw.replace(/\D/g,'').slice(0,4);if(d.length>2)return d.slice(0,2)+':'+d.slice(2);return d;}
+function upDate(i,inp){let d=inp.value.replace(/\D/g,'').slice(0,8);let out=d;if(d.length>4)out=d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4);else if(d.length>2)out=d.slice(0,2)+'/'+d.slice(2);inp.value=out;if(out.length===10){const p=out.split('/');mState.fields[i].v=`${p[2]}-${p[1]}-${p[0]}`;}else mState.fields[i].v=out||'';}
+function upRange(i,which,inp){inp.value=maskTime(inp.value);const f=mState.fields[i];let[a,b]=(f.v&&f.v.includes('-'))?f.v.split('-'):['',''];if(which==='a')a=inp.value;else b=inp.value;f.v=a+'-'+b;const m=minutesBetween(f.v);const durEl=document.getElementById('rangeDur'+i);if(durEl){if(m!=null){durEl.style.display='flex';durEl.innerHTML=`<i class="ti ti-hourglass-low" style="font-size:11px" aria-hidden="true"></i> ${fmtDur(m)} de duração`;}else durEl.style.display='none';}}
+function upOpt(i,oi,v){const f=mState.fields[i];const old=f.opts[oi];f.opts[oi]=v;if(f.t==='select'&&f.v===old)f.v=v;if(f.t==='multi'&&Array.isArray(f.v)){const idx=f.v.indexOf(old);if(idx>=0)f.v[idx]=v;}}
+function addOpt(i){mState.fields[i].opts.push('');renderFields();}
+function delOpt(i,oi,multi){const f=mState.fields[i];const val=f.opts[oi];if(multi&&Array.isArray(f.v)){f.v=f.v.filter(x=>x!==val);}else if(f.v===val)f.v='';f.opts.splice(oi,1);if(!f.opts.length)f.opts=[''];renderFields();}
+function selectOpt(i,oi){const f=mState.fields[i];const val=f.opts[oi];f.v=(f.v===val)?'':val;renderFields();}
+function toggleMulti(i,oi){const f=mState.fields[i];if(!Array.isArray(f.v))f.v=[];const val=f.opts[oi];if(!val)return;const idx=f.v.indexOf(val);if(idx>=0)f.v.splice(idx,1);else f.v.push(val);renderFields();}
+
+function confirmModal(){
+  if(mState.mode==='import'){
+    const title=(document.getElementById('mName').value||'').trim()||'Arquivo importado';
+    const desc=(document.getElementById('impDesc').value||'').trim();
+    const nt='imp_'+Date.now();
+    DEFS[nt]={label:title,cat:'Importadas',icon:'ti-file',what:desc||'Arquivo importado.',how:'Use como insumo de referência.',fields:[{k:'Arquivo',v:title,t:'text'},{k:'Descrição',v:desc,t:'longtext'}]};
+    buildToolbox();addAct('Arquivo <strong>'+title+'</strong> importado','#BA7517');toast('Carta "'+title+'" no menu!');closeModal();return;
+  }
+  const name=(mState.name||'').trim();
+  if(!name){toast('Dê um nome à carta!');return;}
+  const fields=mState.fields.filter(f=>(f.k||'').trim()).map(f=>{
+    const nf={k:f.k.trim(),v:Array.isArray(f.v)?[...f.v]:(f.v||''),t:f.t||'text'};
+    if(f.t==='select'||f.t==='multi')nf.opts=(f.opts||[]).filter(o=>o.trim());
+    return nf;
+  });
+  if(!fields.length){toast('Adicione ao menos um campo!');return;}
+  if(mState.mode==='edit'){
+    const card=cards.find(c=>c.id===mState.editId);
+    DEFS[card.type].label=name;card.fields=fields;
+    if(DEFS[card.type].cat!=='FIB16')buildToolbox();
+    renderCardEl(mState.editId);addAct('Carta <strong>'+name+'</strong> atualizada','#1D9E75');drawConns();
+  } else if(mState.mode==='create'){
+    const nt='custom_'+Date.now();
+    DEFS[nt]={label:name,cat:mState.cat,icon:'ti-cards',what:'Carta personalizada.',how:'Preencha os campos definidos.',fields:cloneFields(fields)};
+    buildToolbox();
+    const id='k'+Date.now()+Math.random().toString(36).slice(2,5);
+    cards.push({id,type:nt,x:100+Math.random()*180,y:90+Math.random()*100,fields:cloneFields(fields)});
+    renderCardEl(id);document.getElementById('hint').style.opacity='0';
+    addAct('Carta <strong>'+name+'</strong> criada','#1D9E75');updateCounts();toast('Carta "'+name+'" criada!');
+  }
+  closeModal();
+}
+function closeModal(){document.getElementById('ov').style.display='none';}
+
+function clearAll(){
+  if(!cards.length){toast('O canvas já está vazio.');return;}
+  cards=[];conns=[];
+  document.getElementById('ci').querySelectorAll('.card').forEach(e=>e.remove());
+  document.getElementById('connSvg').querySelectorAll('path.cl').forEach(p=>p.remove());
+  document.getElementById('hint').style.opacity='1';
+  addAct('Canvas limpo','#E24B4A');updateCounts();
+}
+function editTitle(){
+  const el=document.getElementById('projName');const cur=el.textContent;
+  const inp=document.createElement('input');inp.value=cur;inp.style.cssText='font-size:13px;font-weight:500;border:none;background:transparent;color:var(--color-text-primary);outline:none;width:300px;border-bottom:1px solid #1D9E75;';
+  el.replaceWith(inp);inp.focus();inp.select();
+  inp.onblur=()=>{const span=document.createElement('span');span.className='proj-name';span.id='projName';span.textContent=inp.value||cur;span.onclick=editTitle;inp.replaceWith(span);document.getElementById('rpTitle').textContent=inp.value||cur;};
+  inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();};
+}
+function addAct(txt,color){
+  const feed=document.getElementById('actFeed');const now=new Date();
+  const t='Hoje, '+String(now.getHours()).padStart(2,'0')+'h'+String(now.getMinutes()).padStart(2,'0');
+  const div=document.createElement('div');div.className='act-item';
+  div.innerHTML=`<div class="act-dot" style="background:${color};margin-top:4px;flex-shrink:0;"></div><div><p class="act-txt">${txt}</p><p class="act-time">${t}</p></div>`;
+  feed.insertBefore(div,feed.firstChild);
+}
+function updateCounts(){
+  document.getElementById('cCount').textContent=cards.length+(cards.length===1?' carta':' cartas');
+  document.getElementById('cnCount').textContent=conns.length+(conns.length===1?' conexão':' conexões');
+}
+function doZoom(d){zoom=Math.min(150,Math.max(50,zoom+d));document.getElementById('zmVal').textContent=zoom+'%';document.getElementById('ci').style.transform=`scale(${zoom/100})`;document.getElementById('ci').style.transformOrigin='top left';setTimeout(drawConns,50);}
+let toastTimer;
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(connMode)cancelConn();closeInfo();}});
+buildToolbox();buildPlans();updateCounts();
+</script>
